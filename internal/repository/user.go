@@ -20,6 +20,32 @@ func NewUserRepository(con *sql.DB) domain.UserRepository {
 	}
 }
 
+// Delete implements [domain.UserRepository].
+func (u *UserRepository) Delete(ctx context.Context, id string) error {
+	executor := u.db.Update("user").Set(goqu.Record{"deleted_at": time.Now()}).Where(goqu.C("id").Eq(id)).Executor()
+	_, err := executor.Exec()
+	return err
+}
+
+// Update implements [domain.UserRepository].
+func (u *UserRepository) Update(ctx context.Context, user domain.User) error {
+	updateDate := goqu.Record{
+		"name":       user.Name,
+		"email":      user.Email,
+		"updated_at": time.Now(),
+	}
+	executor := u.db.Update("user").Set(updateDate).Where(goqu.C("id").Eq(user.ID)).Executor()
+	_, err := executor.Exec()
+	return err
+}
+
+// GetById implements [domain.UserRepository].
+func (u *UserRepository) GetById(ctx context.Context, id string) (user domain.User, err error) {
+	dataset := u.db.From("user").Where(goqu.C("id").Eq(id)).Where(goqu.C("deleted_at").IsNull())
+	_, err = dataset.ScanStructContext(ctx, &user)
+	return
+}
+
 // Create implements [domain.UserRepository].
 func (u *UserRepository) Create(ctx context.Context, user domain.User) error {
 	// hash password

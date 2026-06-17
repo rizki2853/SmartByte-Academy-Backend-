@@ -19,9 +19,15 @@ type User struct {
 type UserRepository interface {
 	Create(ctx context.Context, user User) error
 	GetAll(ctx context.Context) ([]User, error)
+	Update(ctx context.Context, user User) error
+	Delete(ctx context.Context, id string) error
+	GetById(ctx context.Context, id string) (User, error)
 }
 
 type UserService interface {
 	Create(ctx context.Context, user dto.CreateUser) error
 	GetAll(ctx context.Context) (user []dto.User, err error)
+	Update(ctx context.Context, user dto.UpdateUser) error
+	Delete(ctx context.Context, id string) error
+	GetById(ctx context.Context, id string) (user dto.User, err error)
 }
